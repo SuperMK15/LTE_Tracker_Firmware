@@ -18,9 +18,10 @@ async function refresh() {
       data.fix ? `${data.latitude}, ${data.longitude}` : "No fix"
     );
     setText("gnss-time", data.gnss_time || "—");
+    setText("gps-protocol", data.gps_protocol || "Detecting");
     setText("gps-bytes", data.gps_chars_processed);
-    setText("gps-valid", data.gps_nmea_valid);
-    setText("gps-errors", data.gps_nmea_checksum_errors);
+    setText("gps-nmea-messages", data.gps_nmea_messages);
+    setText("gps-ubx-frames", data.gps_ubx_frames);
     setText("altitude", data.fix ? `${data.altitude_m} m` : "—");
     setText("speed", data.fix ? `${data.speed_kmh} km/h` : "—");
     setText("modem", yesNo(data.modem_available));

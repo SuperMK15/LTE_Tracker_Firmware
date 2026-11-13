@@ -118,8 +118,9 @@ void DebugServer::serveStatus() {
   document["missed_samples"] = status_.missedSamples;
   document["queued_samples"] = status_.queuedSamples;
   document["gps_chars_processed"] = status_.gpsCharsProcessed;
-  document["gps_nmea_valid"] = status_.gpsPassedChecksum;
-  document["gps_nmea_checksum_errors"] = status_.gpsFailedChecksum;
+  document["gps_protocol"] = status_.gpsProtocol;
+  document["gps_nmea_messages"] = status_.gpsNmeaMessages;
+  document["gps_ubx_frames"] = status_.gpsUbxFrames;
 
   String payload;
   serializeJson(document, payload);

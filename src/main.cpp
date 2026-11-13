@@ -63,14 +63,16 @@ void updateNetworkStatus(const AppStatus& networkStatus) {
 
 void updateGnssStatus(const LocationSample& sample, bool sdAvailable,
                       uint32_t missedSamples, uint32_t charsProcessed,
-                      uint32_t passedChecksum, uint32_t failedChecksum) {
+                      uint32_t nmeaMessages, const char* protocol,
+                      uint32_t ubxFrames) {
   if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
     status.latestSample = sample;
     status.sdAvailable = sdAvailable;
     status.missedSamples = missedSamples;
     status.gpsCharsProcessed = charsProcessed;
-    status.gpsPassedChecksum = passedChecksum;
-    status.gpsFailedChecksum = failedChecksum;
+    status.gpsNmeaMessages = nmeaMessages;
+    status.gpsProtocol = protocol;
+    status.gpsUbxFrames = ubxFrames;
     xSemaphoreGive(stateMutex);
   }
 }
@@ -182,8 +184,8 @@ void gnssTask(void*) {
       sdLogger.append(sample, sessionId);
       enqueueSample(sample);
       updateGnssStatus(sample, sdLogger.available(), missedSamples,
-                        gnss.charsProcessed(), gnss.passedChecksum(),
-                        gnss.failedChecksum());
+                        gnss.charsProcessed(), gnss.nmeaMessages(),
+                        gnss.protocol(), gnss.ubxFrames());
 
       Serial.print("Sample ");
       Serial.print(sample.sequence);
@@ -193,12 +195,14 @@ void gnssTask(void*) {
         Serial.print(", ");
         Serial.println(sample.longitude, 6);
       } else {
-        Serial.print("no M10 fix (NMEA bytes=");
+        Serial.print("no GNSS fix (protocol=");
+        Serial.print(gnss.protocol());
+        Serial.print(", bytes=");
         Serial.print(gnss.charsProcessed());
-        Serial.print(", valid=");
-        Serial.print(gnss.passedChecksum());
-        Serial.print(", checksum errors=");
-        Serial.print(gnss.failedChecksum());
+        Serial.print(", NMEA messages=");
+        Serial.print(gnss.nmeaMessages());
+        Serial.print(", UBX frames=");
+        Serial.print(gnss.ubxFrames());
         Serial.println(")");
       }
     }

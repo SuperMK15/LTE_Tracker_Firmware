@@ -3,7 +3,8 @@
 ## Hardware and behavior
 
 The firmware targets the ESP32-C3-MINI-1, SIM7080G, and an external Holybro M10
-GNSS receiver. It reads NMEA from the M10 once per second, logs each sample to
+GNSS receiver. It auto-detects NMEA or u-blox UBX messages from the M10 and
+samples once per second, logging each sample to
 a session-specific CSV when a card is present, and publishes samples to the
 public EMQX MQTT broker over the SIM7080G LTE data connection. The SIM7080G is
 used for cellular data only; GNSS is read from the separate M10 UART.
@@ -25,7 +26,8 @@ page shows GNSS, cellular, SD, session, and last-publish status. Telemetry uses
 a new session UUID for each power cycle.
 
 The access point and HTTP server start before modem initialization. M10 NMEA
-sampling and SD logging run independently from the SIM7080G cellular and MQTT publishing task. Thus LTE socket operations no
+or UBX data is parsed continuously, and sampling and SD logging run independently
+from the SIM7080G cellular and MQTT publishing task. Thus LTE socket operations no
 longer occupy the GPS
 UART or prevent GNSS sampling.
 
@@ -81,9 +83,10 @@ coordinate (47.6553, -122.3080) with a negative sequence number; test
 coordinates are not written to the SD card.
 
 GNSS uses its own M10 UART and task, so SIM7080G LTE operations do not block
-GPS reads. The debug page reports missed sample intervals and M10 NMEA
-byte/checksum counts to help distinguish a missing UART signal from a receiver
-that has not acquired a fix. SD logging is independent of the MQTT queue.
+GPS reads. The debug page reports the detected protocol, missed sample intervals,
+and parsed NMEA/UBX message counts to help distinguish a missing UART signal
+from a receiver that has not acquired a fix. SD logging is independent of the
+MQTT queue.
 
 The debug page distinguishes cellular registration from an active packet-data
 session. SIM7080G `CGATT` reports cellular packet attachment, not whether the
@@ -95,5 +98,5 @@ and activates the PDP context when needed.
 Each power cycle creates `/track_<session-id>.csv`, with columns for session
 ID, sample sequence, uptime, GNSS UTC, fix state, coordinates, altitude, and
 speed. The SD card is mounted over SPI; removal pauses logging, and insertion
-resumes it. NMEA sampling runs on a separate FreeRTOS task from modem
+resumes it. GNSS sampling runs on a separate FreeRTOS task from modem
 initialization, network reconnects, and MQTT publishing.

@@ -27,6 +27,7 @@ struct AppStatus {
   uint32_t missedSamples = 0;
   uint32_t queuedSamples = 0;
   uint32_t gpsCharsProcessed = 0;
-  uint32_t gpsPassedChecksum = 0;
-  uint32_t gpsFailedChecksum = 0;
+  uint32_t gpsNmeaMessages = 0;
+  String gpsProtocol = "Detecting";
+  uint32_t gpsUbxFrames = 0;
 };
