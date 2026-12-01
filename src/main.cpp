@@ -9,14 +9,12 @@
 #include "DebugServer.h"
 #include "GnssDriver.h"
 #include "ModemDriver.h"
-#include "SDLogger.h"
 #include "MqttPublisher.h"
 #include "Telemetry.h"
 
 namespace {
 ModemDriver modem;
 GnssDriver gnss;
-SDLogger sdLogger;
 DebugServer debugServer;
 MqttPublisher mqttPublisher(modem);
 AppStatus status;
@@ -61,13 +59,12 @@ void updateNetworkStatus(const AppStatus& networkStatus) {
   }
 }
 
-void updateGnssStatus(const LocationSample& sample, bool sdAvailable,
-                      uint32_t missedSamples, uint32_t charsProcessed,
+void updateGnssStatus(const LocationSample& sample, uint32_t missedSamples,
+                      uint32_t charsProcessed,
                       uint32_t nmeaMessages, const char* protocol,
                       uint32_t ubxFrames) {
   if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
     status.latestSample = sample;
-    status.sdAvailable = sdAvailable;
     status.missedSamples = missedSamples;
     status.gpsCharsProcessed = charsProcessed;
     status.gpsNmeaMessages = nmeaMessages;
@@ -159,9 +156,7 @@ void setLastUpload(const String& message) {
 }
 
 void gnssTask(void*) {
-  const String sessionId = statusSnapshot().sessionId;
   gnss.begin();
-  sdLogger.begin();
 
   uint32_t nextSampleAt = millis();
   uint32_t missedSamples = 0;
@@ -181,11 +176,10 @@ void gnssTask(void*) {
       sample.sequence = ++sequence;
       sample.elapsedMs = now;
       gnss.readLocation(sample);
-      sdLogger.append(sample, sessionId);
       enqueueSample(sample);
-      updateGnssStatus(sample, sdLogger.available(), missedSamples,
-                        gnss.charsProcessed(), gnss.nmeaMessages(),
-                        gnss.protocol(), gnss.ubxFrames());
+      updateGnssStatus(sample, missedSamples, gnss.charsProcessed(),
+                       gnss.nmeaMessages(), gnss.protocol(),
+                       gnss.ubxFrames());
 
       Serial.print("Sample ");
       Serial.print(sample.sequence);
@@ -207,7 +201,6 @@ void gnssTask(void*) {
       }
     }
 
-    sdLogger.updateCard();
     vTaskDelay(pdMS_TO_TICKS(2));
   }
 }

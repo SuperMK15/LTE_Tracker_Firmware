@@ -20,7 +20,6 @@ struct AppStatus {
   bool modemAvailable = false;
   bool networkRegistered = false;
   bool packetDataConnected = false;
-  bool sdAvailable = false;
   String lastUpload = "Not attempted";
   int64_t uploadedSequence = 0;
   uint32_t droppedSamples = 0;

@@ -2,8 +2,7 @@
 
 Firmware and local tooling for an ESP32-C3-based tracker PCBA. The board uses
 a SIM7080G for cellular connectivity, a separate Holybro M10 receiver for GNSS,
-an SD card slot for optional local logging, and a LittleFS-hosted web page for
-local diagnostics.
+and a LittleFS-hosted web page for local diagnostics.
 
 [Firmware Setup Guide](docs/firmware-setup.md)
 
@@ -18,10 +17,10 @@ for the circuit and wiring details.
 
 - Samples the external M10 GNSS receiver at 1 Hz using the ESP32-C3 UART.
 - Creates a unique session UUID on each power-up.
+- Queues up to 512 unsent telemetry samples in volatile RAM.
 - Publishes each telemetry sample over MQTT QoS 1 to the public EMQX broker at
   `broker.emqx.io:1883`, on
   `warg/efs-lte-tracker/<session-id>/location`.
-- Logs samples to a session-specific CSV on SD when a card is present.
 - Serves a local debug interface from LittleFS over the ESP32 access point.
 - Runs GNSS sampling separately from cellular and MQTT work.
 

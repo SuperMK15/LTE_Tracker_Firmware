@@ -32,7 +32,6 @@
           <dt>Modem</dt><dd id="modem">—</dd>
           <dt>LTE registered</dt><dd id="network">—</dd>
           <dt>Packet data</dt><dd id="packet-data">—</dd>
-          <dt>SD card</dt><dd id="sd">—</dd>
           <dt>Last MQTT publish</dt><dd id="upload">—</dd>
         </dl>
       </section>
@@ -50,8 +49,8 @@
       <section class="card">
         <h2>MQTT publish test</h2>
         <p>Publish a fake coordinate (47.6553, -122.3080) to the public MQTT
-          broker. It is marked with a negative sequence number and is not
-          written to the SD card.</p>
+        broker. It is marked with a negative sequence number and queued with
+        the other samples.</p>
         <button id="test-location" type="button">Send test coordinate</button>
         <p id="test-result" role="status" aria-live="polite"></p>
       </section>

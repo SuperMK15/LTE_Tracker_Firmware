@@ -27,7 +27,6 @@ async function refresh() {
     setText("modem", yesNo(data.modem_available));
     setText("network", yesNo(data.network_registered));
     setText("packet-data", yesNo(data.packet_data_connected));
-    setText("sd", yesNo(data.sd_available));
     setText("upload", data.last_upload);
     setText("session", data.session_id);
     setText("sequence", data.sequence);

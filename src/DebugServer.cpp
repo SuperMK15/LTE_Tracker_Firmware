@@ -111,7 +111,6 @@ void DebugServer::serveStatus() {
   document["modem_available"] = status_.modemAvailable;
   document["network_registered"] = status_.networkRegistered;
   document["packet_data_connected"] = status_.packetDataConnected;
-  document["sd_available"] = status_.sdAvailable;
   document["last_upload"] = status_.lastUpload;
   document["uploaded_sequence"] = status_.uploadedSequence;
   document["dropped_samples"] = status_.droppedSamples;
