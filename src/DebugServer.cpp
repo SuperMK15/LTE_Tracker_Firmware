@@ -30,10 +30,15 @@ bool DebugServer::begin(QueueHandle_t testQueue) {
     Serial.println("LittleFS mount failed; web page is unavailable.");
   }
 
-  const uint64_t mac = ESP.getEfuseMac();
-  char suffix[5];
-  snprintf(suffix, sizeof(suffix), "%04X",
-           static_cast<unsigned int>(mac & 0xFFFF));
+  const uint64_t mac = ESP.getEfuseMac() & 0xFFFFFFFFFFFFULL;
+  static const char alphabet[] =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  char suffix[9];
+  for (uint8_t i = 0; i < 8; ++i) {
+    const uint8_t shift = 42 - i * 6;
+    suffix[i] = alphabet[(mac >> shift) & 0x3F];
+  }
+  suffix[8] = '\0';
   ssid_ = String("WARG-Tracker-") + suffix;
   const String password = makeAccessPointPassword();
 

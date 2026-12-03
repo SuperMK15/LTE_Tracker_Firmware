@@ -18,8 +18,9 @@ The GPS UART wiring is shown on sheet 2 of
 `schematic.pdf`.
 
 The local debug access point serves `data/` from LittleFS. Its SSID ends with
-the last four bytes of the ESP32 Wi-Fi MAC address, so it remains the same
-across reboots. Its password and URL are printed to the serial monitor. The
+an eight-character encoding of the ESP32's 48-bit MAC address, so it remains
+unique to the device and the same across reboots. Its password and URL are
+printed to the serial monitor. The
 page shows GNSS, cellular, session, queue, and last-publish status. Telemetry
 uses a new session UUID for each power cycle and is buffered in RAM while
 waiting for MQTT delivery.
